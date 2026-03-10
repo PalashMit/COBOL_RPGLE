@@ -1,0 +1,101 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ITEMMAINT.
+
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+
+           SELECT ITEMFILE ASSIGN TO 'ITEMFILE'
+           ORGANIZATION IS INDEXED
+           ACCESS MODE IS DYNAMIC
+           RECORD KEY IS ITEM-ID
+           FILE STATUS IS WS-FILE-STATUS.
+
+       DATA DIVISION.
+       FILE SECTION.
+
+       FD  ITEMFILE.
+       01  ITEM-REC.
+           05 ITEM-ID        PIC X(5).
+           05 ITEM-NAME      PIC X(30).
+           05 ITEM-PRICE     PIC 9(5)V99.
+
+       WORKING-STORAGE SECTION.
+
+       01 WS-FILE-STATUS     PIC XX.
+       01 WS-OPTION          PIC 9.
+       01 WS-NEW-ID          PIC X(5).
+
+       PROCEDURE DIVISION.
+
+       MAIN-PARA.
+
+           OPEN I-O ITEMFILE
+
+           DISPLAY "ENTER OPTION"
+           DISPLAY "2=EDIT 3=COPY 4=DELETE 5=DISPLAY"
+           ACCEPT WS-OPTION
+
+           DISPLAY "ENTER ITEM ID"
+           ACCEPT ITEM-ID
+
+           READ ITEMFILE
+               INVALID KEY
+                   DISPLAY "ITEM NOT FOUND"
+                   GO TO END-PGM
+           END-READ
+
+           EVALUATE WS-OPTION
+
+               WHEN 2
+                   PERFORM EDIT-ITEM
+
+               WHEN 3
+                   PERFORM COPY-ITEM
+
+               WHEN 4
+                   PERFORM DELETE-ITEM
+
+               WHEN 5
+                   PERFORM DISPLAY-ITEM
+
+               WHEN OTHER
+                   DISPLAY "INVALID OPTION"
+
+           END-EVALUATE
+
+       END-PGM.
+           CLOSE ITEMFILE
+           STOP RUN.
+
+       DISPLAY-ITEM.
+           DISPLAY "ITEM ID   : " ITEM-ID
+           DISPLAY "ITEM NAME : " ITEM-NAME
+           DISPLAY "PRICE     : " ITEM-PRICE.
+
+       EDIT-ITEM.
+           DISPLAY "ENTER NEW NAME"
+           ACCEPT ITEM-NAME
+
+           DISPLAY "ENTER NEW PRICE"
+           ACCEPT ITEM-PRICE
+
+           REWRITE ITEM-REC
+           DISPLAY "ITEM UPDATED".
+
+       DELETE-ITEM.
+           DELETE ITEMFILE
+           DISPLAY "ITEM DELETED".
+
+       COPY-ITEM.
+           DISPLAY "ENTER NEW ITEM ID"
+           ACCEPT WS-NEW-ID
+
+           MOVE WS-NEW-ID TO ITEM-ID
+
+           WRITE ITEM-REC
+               INVALID KEY
+                   DISPLAY "ITEM ALREADY EXISTS"
+               NOT INVALID KEY
+                   DISPLAY "ITEM COPIED"
+           END-WRITE.

@@ -1,0 +1,50 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NUMCHECK.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+
+       01 WS-NUMBER        PIC 9(5).
+       01 WS-I             PIC 9(5) VALUE 2.
+       01 WS-REM           PIC 9(5).
+       01 WS-PRIME-FLAG    PIC X VALUE 'Y'.
+
+       PROCEDURE DIVISION.
+
+       MAIN-PARA.
+
+           DISPLAY "ENTER A NUMBER : "
+           ACCEPT WS-NUMBER.
+
+      *---- EVEN OR ODD CHECK ----*
+           COMPUTE WS-REM = FUNCTION MOD(WS-NUMBER 2).
+
+           IF WS-REM = 0
+              DISPLAY "NUMBER IS EVEN"
+           ELSE
+              DISPLAY "NUMBER IS ODD"
+           END-IF.
+
+      *---- PRIME CHECK ----*
+           IF WS-NUMBER <= 1
+              MOVE 'N' TO WS-PRIME-FLAG
+           ELSE
+              PERFORM VARYING WS-I FROM 2 BY 1
+                    UNTIL WS-I >= WS-NUMBER OR WS-PRIME-FLAG = 'N'
+
+                 COMPUTE WS-REM = FUNCTION MOD(WS-NUMBER WS-I)
+
+                 IF WS-REM = 0
+                    MOVE 'N' TO WS-PRIME-FLAG
+                 END-IF
+
+              END-PERFORM
+           END-IF.
+
+           IF WS-PRIME-FLAG = 'Y'
+              DISPLAY "NUMBER IS PRIME"
+           ELSE
+              DISPLAY "NUMBER IS NOT PRIME"
+           END-IF.
+
+           STOP RUN.

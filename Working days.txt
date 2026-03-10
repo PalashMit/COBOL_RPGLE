@@ -1,0 +1,69 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WORKDAYS.
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+
+       01 WS-YEAR             PIC 9(4).
+       01 WS-MONTH            PIC 99.
+       01 WS-DAY              PIC 99 VALUE 1.
+       01 WS-DAYS-IN-MONTH    PIC 99.
+       01 WS-WORKING-DAYS     PIC 99 VALUE 0.
+
+       01 WS-DATE.
+          05 WS-YYYY          PIC 9(4).
+          05 WS-MM            PIC 99.
+          05 WS-DD            PIC 99.
+
+       01 WS-DAY-OF-WEEK      PIC 9.
+
+       PROCEDURE DIVISION.
+
+       MAIN-PARA.
+
+           DISPLAY "ENTER YEAR (YYYY): "
+           ACCEPT WS-YEAR
+
+           DISPLAY "ENTER MONTH (MM): "
+           ACCEPT WS-MONTH
+
+           PERFORM GET-DAYS-IN-MONTH
+
+           PERFORM VARYING WS-DAY FROM 1 BY 1
+                   UNTIL WS-DAY > WS-DAYS-IN-MONTH
+
+               MOVE WS-YEAR  TO WS-YYYY
+               MOVE WS-MONTH TO WS-MM
+               MOVE WS-DAY   TO WS-DD
+
+               COMPUTE WS-DAY-OF-WEEK =
+               FUNCTION MOD
+               (FUNCTION INTEGER-OF-DATE(WS-DATE) + 1, 7)
+
+               IF WS-DAY-OF-WEEK NOT = 0
+                  AND WS-DAY-OF-WEEK NOT = 6
+                    ADD 1 TO WS-WORKING-DAYS
+               END-IF
+
+           END-PERFORM
+
+           DISPLAY "WORKING DAYS = " WS-WORKING-DAYS
+
+           STOP RUN.
+
+       GET-DAYS-IN-MONTH.
+
+           EVALUATE WS-MONTH
+              WHEN 1 3 5 7 8 10 12
+                   MOVE 31 TO WS-DAYS-IN-MONTH
+              WHEN 4 6 9 11
+                   MOVE 30 TO WS-DAYS-IN-MONTH
+              WHEN 2
+                   IF FUNCTION MOD(WS-YEAR 400) = 0
+                      OR (FUNCTION MOD(WS-YEAR 4) = 0
+                      AND FUNCTION MOD(WS-YEAR 100) NOT = 0)
+                         MOVE 29 TO WS-DAYS-IN-MONTH
+                   ELSE
+                         MOVE 28 TO WS-DAYS-IN-MONTH
+                   END-IF
+           END-EVALUATE.
